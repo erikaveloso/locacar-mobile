@@ -1,6 +1,6 @@
 # LOCACAR Mobile
 
-Projeto da disciplina de Dispositivos Móveis, ministrada pela professora Nicoly.
+Projeto da disciplina de Dispositivos Móveis, ministrada pela professora Nicoly Almeida.
 
 ## Descrição
 
