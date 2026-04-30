@@ -1,24 +1,25 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { Stack } from "expo-router";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
-
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
+export default function Layout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <Stack
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: "#FFFFFF",
+        },
+        headerTintColor: "#000000",
+        headerTitleStyle: {
+          fontWeight: "bold",
+        },
+      }}
+    >
+      <Stack.Screen name="index" options={{ title: "", headerShown: false }} />
+      <Stack.Screen name="clientes" options={{ title: "Clientes" }} />
+      <Stack.Screen name="veiculos" options={{ title: "Veículos" }} />
+      <Stack.Screen name="funcionarios" options={{ title: "Funcionários" }} />
+      <Stack.Screen name="locacoes" options={{ title: "Locações" }} />
+      <Stack.Screen name="ocorrencias" options={{ title: "Ocorrências" }} />
+      <Stack.Screen name="relatorios" options={{ title: "Relatórios" }} />
+    </Stack>
   );
 }

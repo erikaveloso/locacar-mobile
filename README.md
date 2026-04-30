@@ -1,50 +1,121 @@
-# Welcome to your Expo app 👋
+# LOCACAR Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Projeto da disciplina de Dispositivos Móveis, ministrada pela professora Nicoly.
 
-## Get started
+## Descrição
 
-1. Install dependencies
+O LOCACAR Mobile é um aplicativo desenvolvido em React Native com Expo para controlar locações de veículos da empresa fictícia LOCACAR.
 
-   ```bash
-   npm install
-   ```
+O sistema permite cadastrar clientes, veículos, funcionários, locações e ocorrências, utilizando conceitos aprendidos durante a disciplina.
 
-2. Start the app
+Nesta primeira versão, os dados são armazenados temporariamente em memória usando `useState`.
 
-   ```bash
-   npx expo start
-   ```
+## Funcionalidades
 
-In the output, you'll find options to open the app in a
+- Cadastro de clientes
+- Cadastro de cartão de fidelidade
+- Cadastro de veículos de passeio
+- Cadastro de veículos de frete
+- Cadastro de funcionários
+- Cadastro de dependentes
+- Registro de locações
+- Registro de ocorrências
+- Validação de campos obrigatórios
+- Exclusão de registros
+- Tela de relatórios informativos
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Tecnologias utilizadas
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- React Native
+- Expo
+- Expo Router
+- TypeScript
+- useState
+- Componentização
+- StyleSheet
 
-## Get a fresh project
+## Estrutura do projeto
 
-When you're ready, run:
-
-```bash
-npm run reset-project
+```txt
+locacar-mobile
+├── app
+│   ├── _layout.tsx
+│   ├── index.tsx
+│   ├── clientes.tsx
+│   ├── veiculos.tsx
+│   ├── funcionarios.tsx
+│   ├── locacoes.tsx
+│   ├── ocorrencias.tsx
+│   └── relatorios.tsx
+│
+└── src
+    ├── components
+    │   ├── MenuButton.tsx
+    │   ├── FormInput.tsx
+    │   └── CardItem.tsx
+    │
+    └── types
+        └── index.ts
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Relação com o minimundo
 
-## Learn more
+O projeto representa o sistema da LOCACAR, contemplando os principais requisitos do minimundo apresentado:
 
-To learn more about developing your project with Expo, look at the following resources:
+- Cliente com RG, nome, endereço, telefone e perfil
+- Cartão de fidelidade vinculado ao cliente
+- Veículos classificados em passeio e frete
+- Veículos de passeio com número máximo de ocupantes
+- Veículos de frete com capacidade máxima de carga
+- Funcionários com matrícula, nome, telefone, nascimento e salário
+- Dependentes vinculados aos funcionários
+- Locações relacionadas a cliente, veículo e funcionário responsável
+- Ocorrências vinculadas às locações
+- Grau de intensidade da ocorrência entre 0 e 5
+- Funcionário responsável pelo atendimento da ocorrência
+- Funcionário podendo ter gerente
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Conceitos aplicados
 
-## Join the community
+- Criação de projeto com Expo
+- Navegação com Expo Router
+- Criação de telas
+- Criação de componentes reutilizáveis
+- Uso de estados com `useState`
+- Validação de formulários
+- Renderização de listas
+- Exclusão de registros
+- Organização de pastas
+- Tipagem com TypeScript
 
-Join our community of developers creating universal apps.
+## Como executar o projeto
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Clone o repositório:
+
+```bash
+git clone https://github.com/SEU-USUARIO/locacar-mobile.git
+```
+
+Acesse a pasta do projeto:
+
+```bash
+cd locacar-mobile
+```
+
+Instale as dependências:
+
+```bash
+npm install
+```
+
+Execute o projeto:
+
+```bash
+npx expo start
+```
+
+## Equipe
+
+- Érika Veloso
+- Júlia Matos
+- Richelle Monteiro
