@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   },
 
   logo: {
-    width: "90%",
+    width: "80%",
     height: 180,
     resizeMode: "contain",
     alignSelf: "center",
@@ -89,6 +89,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: "bold",
     textAlign: "center",
+    marginTop: -40,
     color: "#111",
   },
 
