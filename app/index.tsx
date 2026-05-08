@@ -90,13 +90,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     marginTop: -40,
-    color: "#111",
+    color: "#2D2D2D",
   },
 
   subtitle: {
     fontSize: 14,
     textAlign: "center",
-    color: "#666",
+    color: "#8A8A8A",
     marginTop: 6,
     marginBottom: 28,
   },
@@ -106,23 +106,30 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    backgroundColor: "#3F3F3F",
+    backgroundColor: "rgba(95, 95, 95, 0.22)",
     padding: 16,
-    borderRadius: 14,
+    borderRadius: 16,
     marginBottom: 12,
+
+    borderWidth: 1,
+    borderColor: "rgba(180, 180, 180, 0.18)",
   },
 
   reportButton: {
-    backgroundColor: "#000",
+    backgroundColor: "rgba(17, 16, 16, 0.32)",
     padding: 16,
-    borderRadius: 14,
+    borderRadius: 16,
     marginTop: 6,
+
+    borderWidth: 1,
+    borderColor: "rgba(160, 160, 160, 0.18)",
   },
 
   buttonText: {
-    color: "#FFF",
+    color: "#2A2A2A",
     textAlign: "center",
     fontSize: 16,
     fontWeight: "600",
+    letterSpacing: 0.3,
   },
 });

@@ -1,0 +1,65 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+type Props = {
+  title: string;
+  subtitle: string;
+  details?: string;
+  onDelete?: () => void;
+};
+
+export default function CardItem({
+  title,
+  subtitle,
+  details,
+  onDelete,
+}: Props) {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.subtitle}>{subtitle}</Text>
+
+      {details ? <Text style={styles.details}>{details}</Text> : null}
+
+      {onDelete ? (
+        <Pressable style={styles.deleteButton} onPress={onDelete}>
+          <Text style={styles.deleteText}>Excluir</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: "#FFFFFF",
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  title: {
+    fontSize: 17,
+    fontWeight: "bold",
+    color: "#111827",
+  },
+  subtitle: {
+    color: "#374151",
+    marginTop: 4,
+  },
+  details: {
+    color: "#6B7280",
+    marginTop: 6,
+  },
+  deleteButton: {
+    backgroundColor: "#DC2626",
+    padding: 10,
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  deleteText: {
+    color: "#FFFFFF",
+    textAlign: "center",
+    fontWeight: "bold",
+  },
+});

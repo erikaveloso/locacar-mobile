@@ -14,12 +14,12 @@ export default function Layout() {
       }}
     >
       <Stack.Screen name="index" options={{ title: "", headerShown: false }} />
-      <Stack.Screen name="clientes" options={{ title: "Clientes" }} />
-      <Stack.Screen name="veiculos" options={{ title: "Veículos" }} />
-      <Stack.Screen name="funcionarios" options={{ title: "Funcionários" }} />
-      <Stack.Screen name="locacoes" options={{ title: "Locações" }} />
-      <Stack.Screen name="ocorrencias" options={{ title: "Ocorrências" }} />
-      <Stack.Screen name="relatorios" options={{ title: "Relatórios" }} />
+      <Stack.Screen name="clientes" options={{ title: "LOCACAR Mobile" }} />
+      <Stack.Screen name="veiculos" options={{ title: "LOCACAR Mobile" }} />
+      <Stack.Screen name="funcionarios" options={{ title: "LOCACAR Mobile" }} />
+      <Stack.Screen name="locacoes" options={{ title: "LOCACAR Mobile" }} />
+      <Stack.Screen name="ocorrencias" options={{ title: "LOCACAR Mobile" }} />
+      <Stack.Screen name="relatorios" options={{ title: "LOCACAR Mobile" }} />
     </Stack>
   );
 }
