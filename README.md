@@ -48,14 +48,13 @@ locacar-mobile
 │   ├── ocorrencias.tsx
 │   └── relatorios.tsx
 │
-└── src
-    ├── components
-    │   ├── MenuButton.tsx
-    │   ├── FormInput.tsx
-    │   └── CardItem.tsx
-    │
-    └── types
-        └── index.ts
+├── components
+│   ├── MenuButton.tsx
+│   ├── FormInput.tsx
+│   └── CardItem.tsx
+│
+├── types
+│   └── index.ts
 ```
 
 ## Relação com o minimundo

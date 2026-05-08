@@ -94,10 +94,10 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    fontSize: 14,
+    fontSize: 16,
     textAlign: "center",
     color: "#8A8A8A",
-    marginTop: 6,
+    marginTop: 8,
     marginBottom: 28,
   },
 

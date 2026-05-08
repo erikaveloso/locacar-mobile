@@ -9,7 +9,7 @@ type Props = {
 export default function MenuButton({
   title,
   onPress,
-  color = "#2563EB",
+  color = "rgba(95, 95, 95, 0.22)",
 }: Props) {
   return (
     <Pressable
@@ -24,13 +24,18 @@ export default function MenuButton({
 const styles = StyleSheet.create({
   button: {
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 16,
     marginBottom: 12,
+
+    borderWidth: 1,
+    borderColor: "rgba(180, 180, 180, 0.18)",
   },
+
   text: {
-    color: "#FFFFFF",
+    color: "#2A2A2A",
     textAlign: "center",
-    fontWeight: "bold",
+    fontWeight: "600",
     fontSize: 16,
+    letterSpacing: 0.3,
   },
 });

@@ -31,6 +31,9 @@ export type Funcionario = {
   dataNascimento: string;
   salario: string;
   gerente?: string;
+  dependenteNome?: string;
+  dependenteNascimento?: string;
+  dependenteParentesco?: string;
 };
 
 export type Locacao = {
