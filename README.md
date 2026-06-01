@@ -92,7 +92,7 @@ O projeto representa o sistema da LOCACAR, contemplando os principais requisitos
 Clone o repositório:
 
 ```bash
-git clone https://github.com/SEU-USUARIO/locacar-mobile.git
+git clone https://github.com/erikaveloso/locacar-mobile.git
 ```
 
 Acesse a pasta do projeto:
