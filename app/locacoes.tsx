@@ -33,9 +33,7 @@ function dataValida(valor: string): boolean {
   const [dia, mes, ano] = valor.split("/").map(Number);
   const d = new Date(ano, mes - 1, dia);
   return (
-    d.getFullYear() === ano &&
-    d.getMonth() === mes - 1 &&
-    d.getDate() === dia
+    d.getFullYear() === ano && d.getMonth() === mes - 1 && d.getDate() === dia
   );
 }
 
@@ -71,7 +69,10 @@ export default function Locacoes() {
       setVeiculos(veics);
       setFuncionarios(funcs);
     } catch {
-      Alert.alert("Erro", "Não foi possível carregar clientes, veículos e funcionários.");
+      Alert.alert(
+        "Erro",
+        "Não foi possível carregar clientes, veículos e funcionários.",
+      );
     }
   }
 
@@ -88,9 +89,10 @@ export default function Locacoes() {
     const novosErros: Record<string, string> = {};
 
     if (!numeroLocacaoValido(numero)) {
-      novosErros.numero = numero.length === 0
-        ? "Informe o número da locação."
-        : "O número deve ter o formato LOC-XXXXX (5 dígitos).";
+      novosErros.numero =
+        numero.length === 0
+          ? "Informe o número da locação."
+          : "O número deve ter o formato LOC-XXXXX (5 dígitos). Digitar apenas os dígitos.";
     }
 
     if (!clienteId) novosErros.cliente = "Selecione um cliente.";
@@ -123,6 +125,16 @@ export default function Locacoes() {
     return Object.keys(novosErros).length === 0;
   }
 
+  async function finalizar(id: string) {
+    try {
+      await locacaoService.finalizarLocacao(id);
+      await carregarLocacoes();
+      Alert.alert("Sucesso", "Locação finalizada e veículo liberado.");
+    } catch {
+      Alert.alert("Erro", "Não foi possível finalizar a locação.");
+    }
+  }
+
   async function cadastrar() {
     if (!validar()) return;
 
@@ -142,7 +154,7 @@ export default function Locacoes() {
     } catch (error) {
       Alert.alert(
         "Erro",
-        error instanceof Error ? error.message : "Erro ao cadastrar locação."
+        error instanceof Error ? error.message : "Erro ao cadastrar locação.",
       );
     }
   }
@@ -167,10 +179,8 @@ export default function Locacoes() {
     }
   }
 
-
   const getNome = (lista: { id: string; nome: string }[], id: string) =>
     lista.find((i) => i.id === id)?.nome || id;
-
 
   const veiculosDisponiveis = veiculos.filter((v) => v.status === "Disponível");
 
@@ -189,11 +199,13 @@ export default function Locacoes() {
           if (erros.numero) setErros((e) => ({ ...e, numero: "" }));
         }}
         keyboardType="default"
-        maxLength={9} 
+        maxLength={9}
         autoCapitalize="characters"
       />
       {erros.numero ? <Text style={styles.erro}>{erros.numero}</Text> : null}
-      <Text style={styles.hint}>Formato: LOC-XXXXX (5 dígitos)</Text>
+      <Text style={styles.hint}>
+        Formato: LOC-XXXXX (5 dígitos). Inserir apenas os dígitos.
+      </Text>
 
       {/* ── Seleção de cliente ── */}
       <Text style={styles.label}>Cliente</Text>
@@ -214,7 +226,13 @@ export default function Locacoes() {
               if (erros.cliente) setErros((e) => ({ ...e, cliente: "" }));
             }}
           >
-            <Text style={clienteId === item.id ? styles.textoSelecionado : styles.textoOpcao}>
+            <Text
+              style={
+                clienteId === item.id
+                  ? styles.textoSelecionado
+                  : styles.textoOpcao
+              }
+            >
               {item.nome} — RG: {item.rg}
             </Text>
           </Pressable>
@@ -224,7 +242,9 @@ export default function Locacoes() {
 
       <Text style={styles.label}>Veículo</Text>
       {veiculosDisponiveis.length === 0 ? (
-        <Text style={styles.semDados}>Nenhum veículo disponível no momento.</Text>
+        <Text style={styles.semDados}>
+          Nenhum veículo disponível no momento.
+        </Text>
       ) : (
         veiculosDisponiveis.map((item) => (
           <Pressable
@@ -240,7 +260,13 @@ export default function Locacoes() {
               if (erros.veiculo) setErros((e) => ({ ...e, veiculo: "" }));
             }}
           >
-            <Text style={veiculoId === item.id ? styles.textoSelecionado : styles.textoOpcao}>
+            <Text
+              style={
+                veiculoId === item.id
+                  ? styles.textoSelecionado
+                  : styles.textoOpcao
+              }
+            >
               {item.nome} — {item.placa}
             </Text>
           </Pressable>
@@ -263,16 +289,25 @@ export default function Locacoes() {
             ]}
             onPress={() => {
               setFuncionarioId(item.id);
-              if (erros.funcionario) setErros((e) => ({ ...e, funcionario: "" }));
+              if (erros.funcionario)
+                setErros((e) => ({ ...e, funcionario: "" }));
             }}
           >
-            <Text style={funcionarioId === item.id ? styles.textoSelecionado : styles.textoOpcao}>
+            <Text
+              style={
+                funcionarioId === item.id
+                  ? styles.textoSelecionado
+                  : styles.textoOpcao
+              }
+            >
               {item.nome} — Matrícula: {item.matricula}
             </Text>
           </Pressable>
         ))
       )}
-      {erros.funcionario ? <Text style={styles.erro}>{erros.funcionario}</Text> : null}
+      {erros.funcionario ? (
+        <Text style={styles.erro}>{erros.funcionario}</Text>
+      ) : null}
 
       <Text style={styles.label}>Data da locação</Text>
       <TextInput
@@ -287,7 +322,9 @@ export default function Locacoes() {
         keyboardType="numeric"
         maxLength={10}
       />
-      {erros.dataLocacao ? <Text style={styles.erro}>{erros.dataLocacao}</Text> : null}
+      {erros.dataLocacao ? (
+        <Text style={styles.erro}>{erros.dataLocacao}</Text>
+      ) : null}
 
       <Text style={styles.label}>Data de devolução</Text>
       <TextInput
@@ -297,12 +334,15 @@ export default function Locacoes() {
         value={dataDevolucao}
         onChangeText={(t) => {
           setDataDevolucao(mascaraData(t));
-          if (erros.dataDevolucao) setErros((e) => ({ ...e, dataDevolucao: "" }));
+          if (erros.dataDevolucao)
+            setErros((e) => ({ ...e, dataDevolucao: "" }));
         }}
         keyboardType="numeric"
         maxLength={10}
       />
-      {erros.dataDevolucao ? <Text style={styles.erro}>{erros.dataDevolucao}</Text> : null}
+      {erros.dataDevolucao ? (
+        <Text style={styles.erro}>{erros.dataDevolucao}</Text>
+      ) : null}
 
       <Pressable
         style={({ hovered, pressed }) => [
@@ -327,6 +367,12 @@ export default function Locacoes() {
             subtitle={`Cliente: ${getNome(clientes, locacao.clienteId)} | Veículo: ${getNome(veiculos, locacao.veiculoId)}`}
             details={`Funcionário: ${getNome(funcionarios, locacao.funcionarioId)} | Status: ${locacao.status}`}
             onDelete={() => excluir(locacao.id)}
+            onAction={
+              locacao.status === "Ativa"
+                ? () => finalizar(locacao.id)
+                : undefined
+            }
+            actionLabel={locacao.status === "Ativa" ? "Finalizar" : undefined}
           />
         ))
       )}

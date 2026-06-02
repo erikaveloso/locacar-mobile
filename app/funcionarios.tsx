@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import CardItem from "../components/CardItem";
 import * as funcionarioService from "../storage/services/funcionarioService";
-import { Funcionario, FuncionarioComDependentes } from "../types";
+import { Dependente, Funcionario, FuncionarioComDependentes } from "../types";
 
 function mascaraMatricula(texto: string): string {
   return texto.replace(/\D/g, "").slice(0, 8);
@@ -34,7 +34,10 @@ function mascaraSalario(texto: string): string {
   const digits = texto.replace(/\D/g, "").slice(0, 10);
   if (!digits) return "";
   const num = Number(digits) / 100;
-  return num.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return num.toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 function salarioParaNumero(valor: string): number {
@@ -45,7 +48,9 @@ function dataValida(valor: string): boolean {
   if (!/^\d{2}\/\d{2}\/\d{4}$/.test(valor)) return false;
   const [dia, mes, ano] = valor.split("/").map(Number);
   const d = new Date(ano, mes - 1, dia);
-  return d.getFullYear() === ano && d.getMonth() === mes - 1 && d.getDate() === dia;
+  return (
+    d.getFullYear() === ano && d.getMonth() === mes - 1 && d.getDate() === dia
+  );
 }
 
 function telefoneValido(valor: string): boolean {
@@ -53,7 +58,9 @@ function telefoneValido(valor: string): boolean {
 }
 
 export default function Funcionarios() {
-  const [funcionarios, setFuncionarios] = useState<FuncionarioComDependentes[]>([]);
+  const [funcionarios, setFuncionarios] = useState<FuncionarioComDependentes[]>(
+    [],
+  );
   const [todosFuncionarios, setTodosFuncionarios] = useState<Funcionario[]>([]);
   const [matricula, setMatricula] = useState("");
   const [nome, setNome] = useState("");
@@ -64,6 +71,9 @@ export default function Funcionarios() {
   const [dependenteNome, setDependenteNome] = useState("");
   const [dependenteNascimento, setDependenteNascimento] = useState("");
   const [dependenteParentesco, setDependenteParentesco] = useState("");
+  const [dependentes, setDependentes] = useState<
+    Omit<Dependente, "id" | "funcionarioId">[]
+  >([]);
   const [erros, setErros] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -108,15 +118,18 @@ export default function Funcionarios() {
       novos.salario = "Salário deve ser maior que zero.";
     }
 
-    const depParcial = dependenteNome || dependenteNascimento || dependenteParentesco;
+    const depParcial =
+      dependenteNome || dependenteNascimento || dependenteParentesco;
     if (depParcial) {
-      if (!dependenteNome.trim()) novos.dependenteNome = "Informe o nome do dependente.";
+      if (!dependenteNome.trim())
+        novos.dependenteNome = "Informe o nome do dependente.";
       if (!dependenteNascimento) {
         novos.dependenteNascimento = "Informe o nascimento do dependente.";
       } else if (!dataValida(dependenteNascimento)) {
         novos.dependenteNascimento = "Data inválida. Use DD/MM/AAAA.";
       }
-      if (!dependenteParentesco.trim()) novos.dependenteParentesco = "Informe o grau de parentesco.";
+      if (!dependenteParentesco.trim())
+        novos.dependenteParentesco = "Informe o grau de parentesco.";
     }
 
     setErros(novos);
@@ -125,6 +138,46 @@ export default function Funcionarios() {
 
   function limparErro(campo: string) {
     setErros((e) => ({ ...e, [campo]: "" }));
+  }
+
+  function adicionarDependente() {
+    const novos: Record<string, string> = {};
+
+    if (!dependenteNome.trim())
+      novos.dependenteNome = "Informe o nome do dependente.";
+    if (!dependenteNascimento) {
+      novos.dependenteNascimento = "Informe o nascimento do dependente.";
+    } else if (!dataValida(dependenteNascimento)) {
+      novos.dependenteNascimento = "Data inválida. Use DD/MM/AAAA.";
+    }
+    if (!dependenteParentesco.trim())
+      novos.dependenteParentesco = "Informe o grau de parentesco.";
+
+    if (Object.keys(novos).length > 0) {
+      setErros((e) => ({ ...e, ...novos }));
+      return;
+    }
+
+    setDependentes((prev) => [
+      ...prev,
+      {
+        nome: dependenteNome,
+        dataNascimento: dependenteNascimento,
+        grauParentesco: dependenteParentesco,
+        criadoEm: new Date().toISOString().split("T")[0],
+        atualizadoEm: new Date().toISOString().split("T")[0],
+      },
+    ]);
+
+    setDependenteNome("");
+    setDependenteNascimento("");
+    setDependenteParentesco("");
+    setErros((e) => ({
+      ...e,
+      dependenteNome: "",
+      dependenteNascimento: "",
+      dependenteParentesco: "",
+    }));
   }
 
   async function cadastrar() {
@@ -140,8 +193,10 @@ export default function Funcionarios() {
         gerenteId: gerenteId || undefined,
       });
 
+      const dependentesParaCriar = [...dependentes];
+
       if (dependenteNome && dependenteNascimento && dependenteParentesco) {
-        await funcionarioService.criarDependente(funcionario.id, {
+        dependentesParaCriar.push({
           nome: dependenteNome,
           dataNascimento: dependenteNascimento,
           grauParentesco: dependenteParentesco,
@@ -149,6 +204,12 @@ export default function Funcionarios() {
           atualizadoEm: new Date().toISOString().split("T")[0],
         });
       }
+
+      await Promise.all(
+        dependentesParaCriar.map((dep) =>
+          funcionarioService.criarDependente(funcionario.id, dep),
+        ),
+      );
 
       await carregarDados();
       limpar();
@@ -159,9 +220,16 @@ export default function Funcionarios() {
   }
 
   function limpar() {
-    setMatricula(""); setNome(""); setTelefone("");
-    setDataNascimento(""); setSalario(""); setGerenteId("");
-    setDependenteNome(""); setDependenteNascimento(""); setDependenteParentesco("");
+    setMatricula("");
+    setNome("");
+    setTelefone("");
+    setDataNascimento("");
+    setSalario("");
+    setGerenteId("");
+    setDependenteNome("");
+    setDependenteNascimento("");
+    setDependenteParentesco("");
+    setDependentes([]);
     setErros({});
   }
 
@@ -174,7 +242,14 @@ export default function Funcionarios() {
     }
   }
 
-  const PARENTESCOS = ["Filho(a)", "Cônjuge", "Pai", "Mãe", "Irmão/Irmã", "Outro"];
+  const PARENTESCOS = [
+    "Filho(a)",
+    "Cônjuge",
+    "Pai",
+    "Mãe",
+    "Irmão/Irmã",
+    "Outro",
+  ];
 
   return (
     <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
@@ -185,18 +260,26 @@ export default function Funcionarios() {
         placeholder="Ex: 00123456"
         placeholderTextColor="#9CA3AF"
         value={matricula}
-        onChangeText={(t) => { setMatricula(mascaraMatricula(t)); limparErro("matricula"); }}
+        onChangeText={(t) => {
+          setMatricula(mascaraMatricula(t));
+          limparErro("matricula");
+        }}
         keyboardType="numeric"
         maxLength={8}
       />
-      {erros.matricula ? <Text style={styles.erro}>{erros.matricula}</Text> : null}
+      {erros.matricula ? (
+        <Text style={styles.erro}>{erros.matricula}</Text>
+      ) : null}
       <Text style={styles.label}>Nome completo</Text>
       <TextInput
         style={[styles.input, erros.nome ? styles.inputErro : null]}
         placeholder="Nome do funcionário"
         placeholderTextColor="#9CA3AF"
         value={nome}
-        onChangeText={(t) => { setNome(t); limparErro("nome"); }}
+        onChangeText={(t) => {
+          setNome(t);
+          limparErro("nome");
+        }}
         autoCapitalize="words"
       />
       {erros.nome ? <Text style={styles.erro}>{erros.nome}</Text> : null}
@@ -206,11 +289,16 @@ export default function Funcionarios() {
         placeholder="(XX) XXXXX-XXXX"
         placeholderTextColor="#9CA3AF"
         value={telefone}
-        onChangeText={(t) => { setTelefone(mascaraTelefone(t)); limparErro("telefone"); }}
+        onChangeText={(t) => {
+          setTelefone(mascaraTelefone(t));
+          limparErro("telefone");
+        }}
         keyboardType="phone-pad"
         maxLength={16}
       />
-      {erros.telefone ? <Text style={styles.erro}>{erros.telefone}</Text> : null}
+      {erros.telefone ? (
+        <Text style={styles.erro}>{erros.telefone}</Text>
+      ) : null}
 
       <Text style={styles.label}>Data de nascimento</Text>
       <TextInput
@@ -218,11 +306,16 @@ export default function Funcionarios() {
         placeholder="DD/MM/AAAA"
         placeholderTextColor="#9CA3AF"
         value={dataNascimento}
-        onChangeText={(t) => { setDataNascimento(mascaraData(t)); limparErro("dataNascimento"); }}
+        onChangeText={(t) => {
+          setDataNascimento(mascaraData(t));
+          limparErro("dataNascimento");
+        }}
         keyboardType="numeric"
         maxLength={10}
       />
-      {erros.dataNascimento ? <Text style={styles.erro}>{erros.dataNascimento}</Text> : null}
+      {erros.dataNascimento ? (
+        <Text style={styles.erro}>{erros.dataNascimento}</Text>
+      ) : null}
 
       <Text style={styles.label}>Salário (R$)</Text>
       <TextInput
@@ -230,7 +323,10 @@ export default function Funcionarios() {
         placeholder="0,00"
         placeholderTextColor="#9CA3AF"
         value={salario}
-        onChangeText={(t) => { setSalario(mascaraSalario(t)); limparErro("salario"); }}
+        onChangeText={(t) => {
+          setSalario(mascaraSalario(t));
+          limparErro("salario");
+        }}
         keyboardType="numeric"
       />
       {erros.salario ? <Text style={styles.erro}>{erros.salario}</Text> : null}
@@ -239,7 +335,9 @@ export default function Funcionarios() {
         Gerente <Text style={styles.opcional}>(opcional)</Text>
       </Text>
       {todosFuncionarios.length === 0 ? (
-        <Text style={styles.semDados}>Nenhum funcionário disponível como gerente.</Text>
+        <Text style={styles.semDados}>
+          Nenhum funcionário disponível como gerente.
+        </Text>
       ) : (
         <>
           <Pressable
@@ -251,7 +349,9 @@ export default function Funcionarios() {
             ]}
             onPress={() => setGerenteId("")}
           >
-            <Text style={gerenteId === "" ? styles.textoNenhum : styles.textoOpcao}>
+            <Text
+              style={gerenteId === "" ? styles.textoNenhum : styles.textoOpcao}
+            >
               Nenhum
             </Text>
           </Pressable>
@@ -267,7 +367,13 @@ export default function Funcionarios() {
               ]}
               onPress={() => setGerenteId(f.id)}
             >
-              <Text style={gerenteId === f.id ? styles.textoSelecionado : styles.textoOpcao}>
+              <Text
+                style={
+                  gerenteId === f.id
+                    ? styles.textoSelecionado
+                    : styles.textoOpcao
+                }
+              >
                 {f.nome} — Mat. {f.matricula}
               </Text>
             </Pressable>
@@ -278,7 +384,9 @@ export default function Funcionarios() {
       <Text style={styles.secao}>
         Dependente <Text style={styles.opcional}>(opcional)</Text>
       </Text>
-      <Text style={styles.hint}>Se preenchido, todos os campos abaixo são obrigatórios.</Text>
+      <Text style={styles.hint}>
+        Se preenchido, todos os campos abaixo são obrigatórios.
+      </Text>
 
       <Text style={styles.label}>Nome do dependente</Text>
       <TextInput
@@ -286,22 +394,35 @@ export default function Funcionarios() {
         placeholder="Nome completo"
         placeholderTextColor="#9CA3AF"
         value={dependenteNome}
-        onChangeText={(t) => { setDependenteNome(t); limparErro("dependenteNome"); }}
+        onChangeText={(t) => {
+          setDependenteNome(t);
+          limparErro("dependenteNome");
+        }}
         autoCapitalize="words"
       />
-      {erros.dependenteNome ? <Text style={styles.erro}>{erros.dependenteNome}</Text> : null}
+      {erros.dependenteNome ? (
+        <Text style={styles.erro}>{erros.dependenteNome}</Text>
+      ) : null}
 
       <Text style={styles.label}>Data de nascimento</Text>
       <TextInput
-        style={[styles.input, erros.dependenteNascimento ? styles.inputErro : null]}
+        style={[
+          styles.input,
+          erros.dependenteNascimento ? styles.inputErro : null,
+        ]}
         placeholder="DD/MM/AAAA"
         placeholderTextColor="#9CA3AF"
         value={dependenteNascimento}
-        onChangeText={(t) => { setDependenteNascimento(mascaraData(t)); limparErro("dependenteNascimento"); }}
+        onChangeText={(t) => {
+          setDependenteNascimento(mascaraData(t));
+          limparErro("dependenteNascimento");
+        }}
         keyboardType="numeric"
         maxLength={10}
       />
-      {erros.dependenteNascimento ? <Text style={styles.erro}>{erros.dependenteNascimento}</Text> : null}
+      {erros.dependenteNascimento ? (
+        <Text style={styles.erro}>{erros.dependenteNascimento}</Text>
+      ) : null}
 
       <Text style={styles.label}>Grau de parentesco</Text>
       <View style={styles.gridRow}>
@@ -319,13 +440,44 @@ export default function Funcionarios() {
               limparErro("dependenteParentesco");
             }}
           >
-            <Text style={dependenteParentesco === p ? styles.textoSelecionado : styles.textoOpcao}>
+            <Text
+              style={
+                dependenteParentesco === p
+                  ? styles.textoSelecionado
+                  : styles.textoOpcao
+              }
+            >
               {p}
             </Text>
           </Pressable>
         ))}
       </View>
-      {erros.dependenteParentesco ? <Text style={styles.erro}>{erros.dependenteParentesco}</Text> : null}
+      {erros.dependenteParentesco ? (
+        <Text style={styles.erro}>{erros.dependenteParentesco}</Text>
+      ) : null}
+
+      <Pressable
+        style={({ hovered, pressed }) => [
+          styles.button,
+          hovered && styles.buttonHover,
+          pressed && styles.buttonPressed,
+        ]}
+        onPress={adicionarDependente}
+      >
+        <Text style={styles.buttonText}>Adicionar dependente</Text>
+      </Pressable>
+
+      {dependentes.length > 0 ? (
+        <View style={styles.dependenteLista}>
+          <Text style={styles.subLabel}>Dependentes adicionados</Text>
+          {dependentes.map((dep, index) => (
+            <Text key={`${dep.nome}-${index}`} style={styles.dependenteItem}>
+              {dep.nome} — {dep.grauParentesco} — {dep.dataNascimento}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+
       <Pressable
         style={({ hovered, pressed }) => [
           styles.button,
@@ -334,15 +486,15 @@ export default function Funcionarios() {
         ]}
         onPress={cadastrar}
       >
-        <Text style={styles.buttonText}>
-          Cadastrar Funcionário
-        </Text>
+        <Text style={styles.buttonText}>Cadastrar Funcionário</Text>
       </Pressable>
 
       <Text style={styles.listTitle}>Funcionários cadastrados</Text>
 
       {funcionarios.length === 0 ? (
-        <Text style={styles.semDados}>Nenhum funcionário cadastrado ainda.</Text>
+        <Text style={styles.semDados}>
+          Nenhum funcionário cadastrado ainda.
+        </Text>
       ) : (
         funcionarios.map((funcionario) => (
           <CardItem
@@ -487,6 +639,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(180, 180, 180, 0.18)",
     alignItems: "center",
+  },
+  subLabel: {
+    fontSize: 13,
+    color: "#4B5563",
+    marginTop: 8,
+    marginBottom: 6,
+  },
+  dependenteLista: {
+    backgroundColor: "rgba(15, 23, 42, 0.02)",
+    borderRadius: 14,
+    padding: 12,
+    marginTop: 10,
+  },
+  dependenteItem: {
+    color: "#374151",
+    fontSize: 14,
+    marginBottom: 4,
   },
   buttonHover: {
     transform: [{ translateY: -3 }],

@@ -5,6 +5,8 @@ type Props = {
   subtitle: string;
   details?: string;
   onDelete?: () => void;
+  onAction?: () => void;
+  actionLabel?: string;
 };
 
 export default function CardItem({
@@ -12,6 +14,8 @@ export default function CardItem({
   subtitle,
   details,
   onDelete,
+  onAction,
+  actionLabel,
 }: Props) {
   return (
     <View style={styles.card}>
@@ -19,6 +23,19 @@ export default function CardItem({
       <Text style={styles.subtitle}>{subtitle}</Text>
 
       {details ? <Text style={styles.details}>{details}</Text> : null}
+
+      {onAction ? (
+        <Pressable
+          style={({ hovered, pressed }) => [
+            styles.actionButton,
+            hovered && styles.buttonHover,
+            pressed && styles.buttonPressed,
+          ]}
+          onPress={onAction}
+        >
+          <Text style={styles.actionText}>{actionLabel ?? "Ação"}</Text>
+        </Pressable>
+      ) : null}
 
       {onDelete ? (
         <Pressable
@@ -65,6 +82,17 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   deleteText: {
+    color: "#FFFFFF",
+    textAlign: "center",
+    fontWeight: "bold",
+  },
+  actionButton: {
+    backgroundColor: "#2563EB",
+    padding: 10,
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  actionText: {
     color: "#FFFFFF",
     textAlign: "center",
     fontWeight: "bold",
