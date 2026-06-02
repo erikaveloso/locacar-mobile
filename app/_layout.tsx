@@ -5,7 +5,7 @@ export default function Layout() {
     <Stack
       screenOptions={{
         headerStyle: {
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "#f3f2f0",
         },
         headerTintColor: "#000000",
         headerTitleStyle: {

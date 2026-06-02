@@ -13,7 +13,12 @@ export default function MenuButton({
 }: Props) {
   return (
     <Pressable
-      style={[styles.button, { backgroundColor: color }]}
+      style={({ hovered, pressed }) => [
+        styles.button,
+        hovered && styles.buttonHover,
+        pressed && styles.buttonPressed,
+        { backgroundColor: color },
+      ]}
       onPress={onPress}
     >
       <Text style={styles.text}>{title}</Text>
@@ -37,5 +42,13 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontSize: 16,
     letterSpacing: 0.3,
+  },
+  buttonHover: {
+    transform: [{ translateY: -3 }],
+  },
+
+  buttonPressed: {
+    backgroundColor: "rgba(95, 95, 95, 0.40)",
+    transform: [{ translateY: 0 }],
   },
 });
