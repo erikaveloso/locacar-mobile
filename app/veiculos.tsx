@@ -1,15 +1,43 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import CardItem from "../components/CardItem";
-import FormInput from "../components/FormInput";
+import * as veiculoService from "../storage/services/veiculoService";
 import { Veiculo } from "../types";
+
+function mascaraPlaca(texto: string): string {
+  const raw = texto.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+  if (raw.length <= 3) return raw;
+  const letras = raw.slice(0, 3);
+  const resto = raw.slice(3);
+  const isMercosul = resto.length >= 2 && /[A-Z]/.test(resto[1]);
+
+  if (isMercosul) {
+    return `${letras}${resto}`; 
+  }
+  return `${letras}-${resto}`;
+}
+
+function mascaraKm(texto: string): string {
+  return texto.replace(/\D/g, "");
+}
+
+function mascaraInteiro(texto: string): string {
+  return texto.replace(/\D/g, "");
+}
+
+function placaValida(valor: string): boolean {
+  const antigo = /^[A-Z]{3}-\d{4}$/;
+  const mercosul = /^[A-Z]{3}\d[A-Z]\d{2}$/;
+  return antigo.test(valor) || mercosul.test(valor);
+}
 
 export default function Veiculos() {
   const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
@@ -17,146 +45,280 @@ export default function Veiculos() {
   const [tipo, setTipo] = useState<"Passeio" | "Frete">("Passeio");
   const [marca, setMarca] = useState("");
   const [nome, setNome] = useState("");
+  const [placa, setPlaca] = useState("");
   const [quilometragem, setQuilometragem] = useState("");
-  const [status, setStatus] = useState<"Disponível" | "Alugado">("Disponível");
+  const [status, setStatus] = useState<"Disponível" | "Alugado" | "Manutenção">("Disponível");
   const [ocupantes, setOcupantes] = useState("");
   const [capacidadeCarga, setCapacidadeCarga] = useState("");
 
-  function cadastrar() {
-    if (!marca || !nome || !quilometragem) {
-      Alert.alert("Atenção", "Preencha marca, nome e quilometragem.");
-      return;
+  const [erros, setErros] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    carregarVeiculos();
+  }, []);
+
+  async function carregarVeiculos() {
+    try {
+      const dados = await veiculoService.obterTodosVeiculos();
+      setVeiculos(dados);
+    } catch {
+      Alert.alert("Erro", "Não foi possível carregar os veículos.");
     }
-
-    if (tipo === "Passeio" && !ocupantes) {
-      Alert.alert("Atenção", "Informe o número máximo de ocupantes.");
-      return;
-    }
-
-    if (tipo === "Frete" && !capacidadeCarga) {
-      Alert.alert("Atenção", "Informe a capacidade máxima de carga.");
-      return;
-    }
-
-    const novoVeiculo: Veiculo = {
-      id: Date.now().toString(),
-      tipo,
-      marca,
-      nome,
-      quilometragem,
-      status,
-      ocupantes,
-      capacidadeCarga,
-    };
-
-    setVeiculos([...veiculos, novoVeiculo]);
-
-    setTipo("Passeio");
-    setMarca("");
-    setNome("");
-    setQuilometragem("");
-    setStatus("Disponível");
-    setOcupantes("");
-    setCapacidadeCarga("");
-
-    Alert.alert("Sucesso", "Veículo cadastrado com sucesso.");
   }
 
-  function excluir(id: string) {
-    setVeiculos(veiculos.filter((veiculo) => veiculo.id !== id));
+  function validar(): boolean {
+    const novos: Record<string, string> = {};
+
+    if (!marca.trim()) novos.marca = "Informe a marca.";
+    if (!nome.trim()) novos.nome = "Informe o nome do veículo.";
+
+    if (!placa) {
+      novos.placa = "Informe a placa.";
+    } else if (!placaValida(placa)) {
+      novos.placa = "Placa inválida. Use ABC-1234 ou ABC1D23.";
+    }
+
+    if (!quilometragem) {
+      novos.quilometragem = "Informe a quilometragem.";
+    } else if (Number(quilometragem) < 0) {
+      novos.quilometragem = "Quilometragem não pode ser negativa.";
+    }
+
+    if (tipo === "Passeio") {
+      if (!ocupantes) {
+        novos.ocupantes = "Informe o número máximo de ocupantes.";
+      } else if (Number(ocupantes) < 1 || Number(ocupantes) > 99) {
+        novos.ocupantes = "Informe um valor entre 1 e 99.";
+      }
+    } else {
+      if (!capacidadeCarga) {
+        novos.capacidadeCarga = "Informe a capacidade de carga.";
+      } else if (Number(capacidadeCarga) < 1) {
+        novos.capacidadeCarga = "Informe um valor válido.";
+      }
+    }
+
+    setErros(novos);
+    return Object.keys(novos).length === 0;
+  }
+
+  function limparErro(campo: string) {
+    setErros((e) => ({ ...e, [campo]: "" }));
+  }
+
+  async function cadastrar() {
+    if (!validar()) return;
+
+    try {
+      if (tipo === "Passeio") {
+        await veiculoService.criarVeiculo({
+          tipo: "Passeio",
+          marca,
+          nome,
+          placa,
+          quilometragem: Number(quilometragem),
+          status,
+          numeroOcupantes: Number(ocupantes),
+        });
+      } else {
+        await veiculoService.criarVeiculo({
+          tipo: "Frete",
+          marca,
+          nome,
+          placa,
+          quilometragem: Number(quilometragem),
+          status,
+          capacidadeCargaKg: Number(capacidadeCarga),
+        });
+      }
+
+      await carregarVeiculos();
+      limpar();
+      Alert.alert("Sucesso", "Veículo cadastrado com sucesso.");
+    } catch (erro) {
+      Alert.alert(
+        "Erro",
+        erro instanceof Error ? erro.message : "Não foi possível cadastrar o veículo."
+      );
+    }
+  }
+
+  function limpar() {
+    setTipo("Passeio");
+    setMarca(""); setNome(""); setPlaca("");
+    setQuilometragem(""); setStatus("Disponível");
+    setOcupantes(""); setCapacidadeCarga("");
+    setErros({});
+  }
+
+  async function excluir(id: string) {
+    try {
+      await veiculoService.deletarVeiculo(id);
+      await carregarVeiculos();
+      Alert.alert("Sucesso", "Veículo removido com sucesso.");
+    } catch {
+      Alert.alert("Erro", "Não foi possível excluir o veículo.");
+    }
   }
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Veículos</Text>
 
+      {/* ── Tipo ── */}
       <Text style={styles.label}>Tipo de veículo</Text>
-
       <View style={styles.row}>
-        {["Passeio", "Frete"].map((item) => (
+        {(["Passeio", "Frete"] as const).map((item) => (
           <Pressable
             key={item}
-            style={[styles.option, tipo === item && styles.selected]}
-            onPress={() => setTipo(item as "Passeio" | "Frete")}
+            style={({ hovered, pressed }) => [
+              styles.option,
+              tipo === item && styles.selected,
+              hovered && styles.buttonHover,
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={() => {
+              setTipo(item);
+              setOcupantes("");
+              setCapacidadeCarga("");
+              setErros((e) => ({ ...e, ocupantes: "", capacidadeCarga: "" }));
+            }}
           >
-            <Text
-              style={tipo === item ? styles.selectedText : styles.optionText}
-            >
+            <Text style={tipo === item ? styles.selectedText : styles.optionText}>
               {item}
             </Text>
           </Pressable>
         ))}
       </View>
 
-      <FormInput placeholder="Marca" value={marca} onChangeText={setMarca} />
-      <FormInput
-        placeholder="Nome do veículo"
-        value={nome}
-        onChangeText={setNome}
+      <Text style={styles.label}>Marca</Text>
+      <TextInput
+        style={[styles.input, erros.marca ? styles.inputErro : null]}
+        placeholder="Ex: Toyota, Ford, Volkswagen..."
+        placeholderTextColor="#9CA3AF"
+        value={marca}
+        onChangeText={(t) => { setMarca(t); limparErro("marca"); }}
+        autoCapitalize="words"
       />
-      <FormInput
-        placeholder="Quilometragem"
+      {erros.marca ? <Text style={styles.erro}>{erros.marca}</Text> : null}
+
+      <Text style={styles.label}>Nome do veículo</Text>
+      <TextInput
+        style={[styles.input, erros.nome ? styles.inputErro : null]}
+        placeholder="Ex: Corolla, Ka, Gol..."
+        placeholderTextColor="#9CA3AF"
+        value={nome}
+        onChangeText={(t) => { setNome(t); limparErro("nome"); }}
+        autoCapitalize="words"
+      />
+      {erros.nome ? <Text style={styles.erro}>{erros.nome}</Text> : null}
+
+      <Text style={styles.label}>Placa</Text>
+      <TextInput
+        style={[styles.input, erros.placa ? styles.inputErro : null]}
+        placeholder="ABC-1234 ou ABC1D23"
+        placeholderTextColor="#9CA3AF"
+        value={placa}
+        onChangeText={(t) => { setPlaca(mascaraPlaca(t)); limparErro("placa"); }}
+        autoCapitalize="characters"
+        maxLength={8}
+      />
+      {erros.placa
+        ? <Text style={styles.erro}>{erros.placa}</Text>
+        : <Text style={styles.hint}>Padrão antigo (ABC-1234) ou Mercosul (ABC1D23)</Text>
+      }
+
+      <Text style={styles.label}>Quilometragem (km)</Text>
+      <TextInput
+        style={[styles.input, erros.quilometragem ? styles.inputErro : null]}
+        placeholder="Ex: 45000"
+        placeholderTextColor="#9CA3AF"
         value={quilometragem}
-        onChangeText={setQuilometragem}
+        onChangeText={(t) => { setQuilometragem(mascaraKm(t)); limparErro("quilometragem"); }}
         keyboardType="numeric"
       />
+      {erros.quilometragem ? <Text style={styles.erro}>{erros.quilometragem}</Text> : null}
 
       {tipo === "Passeio" ? (
-        <FormInput
-          placeholder="Número máximo de ocupantes"
-          value={ocupantes}
-          onChangeText={setOcupantes}
-          keyboardType="numeric"
-        />
+        <>
+          <Text style={styles.label}>Número máximo de ocupantes</Text>
+          <TextInput
+            style={[styles.input, erros.ocupantes ? styles.inputErro : null]}
+            placeholder="Ex: 5"
+            placeholderTextColor="#9CA3AF"
+            value={ocupantes}
+            onChangeText={(t) => { setOcupantes(mascaraInteiro(t)); limparErro("ocupantes"); }}
+            keyboardType="numeric"
+            maxLength={2}
+          />
+          {erros.ocupantes ? <Text style={styles.erro}>{erros.ocupantes}</Text> : null}
+        </>
       ) : (
-        <FormInput
-          placeholder="Capacidade máxima de carga"
-          value={capacidadeCarga}
-          onChangeText={setCapacidadeCarga}
-          keyboardType="numeric"
-        />
+        <>
+          <Text style={styles.label}>Capacidade máxima de carga (kg)</Text>
+          <TextInput
+            style={[styles.input, erros.capacidadeCarga ? styles.inputErro : null]}
+            placeholder="Ex: 1500"
+            placeholderTextColor="#9CA3AF"
+            value={capacidadeCarga}
+            onChangeText={(t) => { setCapacidadeCarga(mascaraInteiro(t)); limparErro("capacidadeCarga"); }}
+            keyboardType="numeric"
+          />
+          {erros.capacidadeCarga ? <Text style={styles.erro}>{erros.capacidadeCarga}</Text> : null}
+        </>
       )}
 
       <Text style={styles.label}>Status</Text>
-
       <View style={styles.row}>
-        {["Disponível", "Alugado"].map((item) => (
+        {(["Disponível", "Alugado", "Manutenção"] as const).map((item) => (
           <Pressable
             key={item}
             style={[styles.option, status === item && styles.selected]}
-            onPress={() => setStatus(item as "Disponível" | "Alugado")}
+            onPress={() => setStatus(item)}
           >
-            <Text
-              style={status === item ? styles.selectedText : styles.optionText}
-            >
+            <Text style={status === item ? styles.selectedText : styles.optionText}>
               {item}
             </Text>
           </Pressable>
         ))}
       </View>
 
-      <Pressable style={styles.button} onPress={cadastrar}>
+      <Pressable
+        style={({ hovered, pressed }) => [
+          styles.button,
+          hovered && styles.buttonHover,
+          pressed && styles.buttonPressed,
+        ]}
+        onPress={cadastrar}
+      >
         <Text style={styles.buttonText}>Cadastrar Veículo</Text>
       </Pressable>
 
       <Text style={styles.listTitle}>Veículos cadastrados</Text>
 
-      {veiculos.map((veiculo) => (
-        <CardItem
-          key={veiculo.id}
-          title={`${veiculo.marca} ${veiculo.nome}`}
-          subtitle={`Tipo: ${veiculo.tipo} | Status: ${veiculo.status}`}
-          details={
-            veiculo.tipo === "Passeio"
-              ? `Km: ${veiculo.quilometragem} | Ocupantes: ${veiculo.ocupantes}`
-              : `Km: ${veiculo.quilometragem} | Carga: ${veiculo.capacidadeCarga}`
-          }
-          onDelete={() => excluir(veiculo.id)}
-        />
-      ))}
+      {veiculos.length === 0 ? (
+        <Text style={styles.semDados}>Nenhum veículo cadastrado ainda.</Text>
+      ) : (
+        veiculos.map((veiculo) => (
+          <CardItem
+            key={veiculo.id}
+            title={`${veiculo.marca} ${veiculo.nome}`}
+            subtitle={`Placa: ${veiculo.placa} | Tipo: ${veiculo.tipo} | Status: ${veiculo.status}`}
+            details={
+              veiculo.tipo === "Passeio"
+                ? `Km: ${veiculo.quilometragem.toLocaleString("pt-BR")} | Ocupantes: ${veiculo.numeroOcupantes}`
+                : `Km: ${veiculo.quilometragem.toLocaleString("pt-BR")} | Carga: ${veiculo.capacidadeCargaKg} kg`
+            }
+            onDelete={() => excluir(veiculo.id)}
+          />
+        ))
+      )}
+
+      <View style={{ height: 40 }} />
     </ScrollView>
   );
 }
+
 
 const styles = StyleSheet.create({
   container: {
@@ -177,28 +339,64 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
     marginBottom: 8,
-    color: "#5A5A5A",
+    marginTop: 12,
+    color: "#4B4B4B",
+  },
+
+  hint: {
+    fontSize: 12,
+    color: "#9CA3AF",
+    marginBottom: 4,
+    marginTop: -2,
+  },
+
+  input: {
+    backgroundColor: "rgba(95, 95, 95, 0.10)",
+    borderWidth: 1,
+    borderColor: "rgba(180, 180, 180, 0.30)",
+    borderRadius: 14,
+    padding: 14,
+    fontSize: 15,
+    color: "#2A2A2A",
+    marginBottom: 4,
+  },
+
+  inputErro: {
+    borderColor: "#EF4444",
+    backgroundColor: "rgba(239,68,68,0.05)",
+  },
+
+  erro: {
+    color: "#EF4444",
+    fontSize: 12,
+    marginBottom: 8,
+    marginLeft: 4,
+  },
+
+  semDados: {
+    color: "#6B7280",
+    fontStyle: "italic",
+    marginBottom: 12,
   },
 
   row: {
     flexDirection: "row",
     gap: 8,
-    marginBottom: 14,
+    marginBottom: 4,
   },
 
   option: {
     flex: 1,
     padding: 12,
     borderRadius: 14,
-
     backgroundColor: "rgba(95, 95, 95, 0.10)",
-
     borderWidth: 1,
     borderColor: "rgba(180, 180, 180, 0.18)",
   },
 
   selected: {
-    backgroundColor: "rgba(95, 95, 95, 0.25)",
+    backgroundColor: "rgba(17, 16, 16, 0.32)",
+    borderColor: "rgba(17, 16, 16, 0.50)",
   },
 
   optionText: {
@@ -209,7 +407,7 @@ const styles = StyleSheet.create({
 
   selectedText: {
     textAlign: "center",
-    color: "#2D2D2D",
+    color: "#FFFFFF",
     fontWeight: "700",
   },
 
@@ -217,10 +415,19 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(95, 95, 95, 0.22)",
     padding: 16,
     borderRadius: 16,
-    marginBottom: 20,
-
+    marginTop: 20,
+    marginBottom: 24,
     borderWidth: 1,
     borderColor: "rgba(180, 180, 180, 0.18)",
+  },
+
+  buttonHover: {
+    transform: [{ translateY: -3 }],
+  },
+
+  buttonPressed: {
+    backgroundColor: "rgba(95, 95, 95, 0.40)",
+    transform: [{ translateY: 0 }],
   },
 
   buttonText: {

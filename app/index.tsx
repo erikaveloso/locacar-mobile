@@ -17,42 +17,65 @@ export default function Home() {
 
         <View style={styles.menu}>
           <Pressable
-            style={styles.button}
+            style={({ hovered, pressed }) => [
+              styles.button,
+              hovered && styles.buttonHover,
+              pressed && styles.buttonPressed,
+            ]}
             onPress={() => router.push("/clientes")}
           >
             <Text style={styles.buttonText}>Clientes</Text>
           </Pressable>
 
           <Pressable
-            style={styles.button}
+            style={({ hovered, pressed }) => [
+              styles.button,
+              hovered && styles.buttonHover,
+              pressed && styles.buttonPressed,
+            ]}
             onPress={() => router.push("/veiculos")}
           >
             <Text style={styles.buttonText}>Veículos</Text>
           </Pressable>
 
           <Pressable
-            style={styles.button}
+            style={({ hovered, pressed }) => [
+              styles.button,
+              hovered && styles.buttonHover,
+              pressed && styles.buttonPressed,
+            ]}
             onPress={() => router.push("/funcionarios")}
           >
             <Text style={styles.buttonText}>Funcionários</Text>
           </Pressable>
 
           <Pressable
-            style={styles.button}
+            style={({ hovered, pressed }) => [
+              styles.button,
+              hovered && styles.buttonHover,
+              pressed && styles.buttonPressed,
+            ]}
             onPress={() => router.push("/locacoes")}
           >
             <Text style={styles.buttonText}>Locações</Text>
           </Pressable>
 
           <Pressable
-            style={styles.button}
+            style={({ hovered, pressed }) => [
+              styles.button,
+              hovered && styles.buttonHover,
+              pressed && styles.buttonPressed,
+            ]}
             onPress={() => router.push("/ocorrencias")}
           >
             <Text style={styles.buttonText}>Ocorrências</Text>
           </Pressable>
-
           <Pressable
-            style={styles.reportButton}
+            style={({ hovered, pressed }) => [
+              styles.button,
+              hovered && styles.buttonHover,
+              pressed && styles.buttonPressed,
+            ]}
             onPress={() => router.push("/relatorios")}
           >
             <Text style={styles.buttonText}>Relatórios</Text>
@@ -66,7 +89,7 @@ export default function Home() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#ffffff",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -113,6 +136,14 @@ const styles = StyleSheet.create({
 
     borderWidth: 1,
     borderColor: "rgba(180, 180, 180, 0.18)",
+  },
+  buttonHover: {
+    transform: [{ translateY: -3 }],
+  },
+
+  buttonPressed: {
+    backgroundColor: "rgba(95, 95, 95, 0.40)",
+    transform: [{ translateY: 0 }],
   },
 
   reportButton: {

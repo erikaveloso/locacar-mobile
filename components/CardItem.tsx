@@ -21,7 +21,14 @@ export default function CardItem({
       {details ? <Text style={styles.details}>{details}</Text> : null}
 
       {onDelete ? (
-        <Pressable style={styles.deleteButton} onPress={onDelete}>
+        <Pressable
+          style={({ hovered, pressed }) => [
+            styles.deleteButton,
+            hovered && styles.buttonHover,
+            pressed && styles.buttonPressed,
+          ]}
+          onPress={onDelete}
+        >
           <Text style={styles.deleteText}>Excluir</Text>
         </Pressable>
       ) : null}
@@ -61,5 +68,13 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     textAlign: "center",
     fontWeight: "bold",
+  },
+  buttonHover: {
+    transform: [{ translateY: -3 }],
+  },
+
+  buttonPressed: {
+    backgroundColor: "rgba(95, 95, 95, 0.40)",
+    transform: [{ translateY: 0 }],
   },
 });

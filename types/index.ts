@@ -1,27 +1,67 @@
+export type PerfilCliente = {
+  id: string;
+  nome: string; 
+  descricao: string;
+};
+
+export type TipoOcorrencia = {
+  id: string;
+  nome: string; 
+  descricao: string;
+};
+
 export type Cliente = {
   id: string;
   rg: string;
   nome: string;
-  rua: string;
-  numero: string;
-  bairro: string;
+  endereco: {
+    rua: string;
+    numero: string;
+    bairro: string;
+  };
   telefone: string;
-  perfil: string;
-  codigoCartao: string;
-  dataFidelizacao: string;
-  categoria: "White" | "Silver" | "Gold";
+  perfilId: string;
+  criadoEm: string;
+  atualizadoEm: string;
 };
 
-export type Veiculo = {
+export type VeiculoPasseio = {
   id: string;
-  tipo: "Passeio" | "Frete";
+  tipo: "Passeio";
   marca: string;
   nome: string;
-  quilometragem: string;
-  status: "Disponível" | "Alugado";
-  ocupantes?: string;
-  capacidadeCarga?: string;
+  quilometragem: number;
+  status: "Disponível" | "Alugado" | "Manutenção";
+  numeroOcupantes: number;
+  placa: string;
+  criadoEm: string;
+  atualizadoEm: string;
 };
+
+export type VeiculoFrete = {
+  id: string;
+  tipo: "Frete";
+  marca: string;
+  nome: string;
+  quilometragem: number;
+  status: "Disponível" | "Alugado" | "Manutenção";
+  capacidadeCargaKg: number;
+  placa: string;
+  criadoEm: string;
+  atualizadoEm: string;
+};
+
+export type Veiculo = VeiculoPasseio | VeiculoFrete;
+
+export type Dependente = {
+  id: string;
+  funcionarioId: string;
+  nome: string;
+  dataNascimento: string; 
+  grauParentesco: string;
+  criadoEm: string;
+  atualizadoEm: string;
+  }
 
 export type Funcionario = {
   id: string;
@@ -30,28 +70,56 @@ export type Funcionario = {
   telefone: string;
   dataNascimento: string;
   salario: string;
-  gerente?: string;
-  dependenteNome?: string;
-  dependenteNascimento?: string;
-  dependenteParentesco?: string;
+  gerenteId?: string;
+  criadoEm: string;
+  atualizadoEm: string;
+};
+
+export type Cartao = {
+  id: string;
+  clienteId: string;
+  codigo: string;
+  dataFidelizacao: string;
+  categoria: "White" | "Silver" | "Gold";
+
 };
 
 export type Locacao = {
   id: string;
   numero: string;
-  cliente: string;
-  veiculo: string;
-  funcionario: string;
+  clienteId: string;
+  veiculoId: string;
+  funcionarioId: string;
   dataLocacao: string;
   dataDevolucao: string;
-  status: "Ativa" | "Finalizada";
+  status: "Ativa" | "Finalizada" | "Cancelada";
+  criadoEm: string;
+  atualizadoEm: string;
 };
 
-export type Ocorrencia = {
+export type OcorrenciaLocacao = {
   id: string;
-  locacao: string;
-  tipo: string;
-  descricao: string;
+  locacaoId: string; 
+  tipoOcorrenciaId: string;
   intensidade: number;
-  funcionarioAtendimento: string;
+  descricao?: string;
+  funcionarioAtendimentoId?: string; 
+  dataRegistro: string;
+};
+
+export type LocacaoComDetalhes = Locacao & {
+  cliente?: Cliente;
+  veiculo?: Veiculo;
+  funcionario?: Funcionario;
+  ocorrencias?: OcorrenciaLocacao[];
+};
+
+export type FuncionarioComDependentes = Funcionario & {
+  dependentes?: Dependente[];
+  gerente?: Funcionario;
+};
+
+export type ClienteComCartao = Cliente & {
+  perfil?: PerfilCliente;
+  cartao?: Cartao;
 };
