@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import CardItem from "../components/CardItem";
+import SearchableDropdown from "../components/SearchableDropdown";
 import * as funcionarioService from "../storage/services/funcionarioService";
 import { Dependente, Funcionario, FuncionarioComDependentes } from "../types";
 
@@ -251,9 +252,22 @@ export default function Funcionarios() {
     "Outro",
   ];
 
+  const dadosGerentes = [
+    { label: "Nenhum (Sem gerente)", value: "" },
+    ...todosFuncionarios.map((f) => ({
+      label: `${f.nome} — Mat. ${f.matricula}`,
+      value: f.id,
+    })),
+  ];
+
   return (
-    <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
+    <ScrollView 
+      style={styles.container} 
+      contentContainerStyle={styles.scrollContainer}
+      keyboardShouldPersistTaps="handled"
+    >
       <Text style={styles.title}>Funcionários</Text>
+      
       <Text style={styles.label}>Matrícula</Text>
       <TextInput
         style={[styles.input, erros.matricula ? styles.inputErro : null]}
@@ -270,6 +284,7 @@ export default function Funcionarios() {
       {erros.matricula ? (
         <Text style={styles.erro}>{erros.matricula}</Text>
       ) : null}
+
       <Text style={styles.label}>Nome completo</Text>
       <TextInput
         style={[styles.input, erros.nome ? styles.inputErro : null]}
@@ -283,6 +298,7 @@ export default function Funcionarios() {
         autoCapitalize="words"
       />
       {erros.nome ? <Text style={styles.erro}>{erros.nome}</Text> : null}
+
       <Text style={styles.label}>Telefone</Text>
       <TextInput
         style={[styles.input, erros.telefone ? styles.inputErro : null]}
@@ -339,46 +355,14 @@ export default function Funcionarios() {
           Nenhum funcionário disponível como gerente.
         </Text>
       ) : (
-        <>
-          <Pressable
-            style={({ hovered, pressed }) => [
-              styles.opcao,
-              gerenteId === "" && styles.opcaoNenhum,
-              hovered && styles.buttonHover,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={() => setGerenteId("")}
-          >
-            <Text
-              style={gerenteId === "" ? styles.textoNenhum : styles.textoOpcao}
-            >
-              Nenhum
-            </Text>
-          </Pressable>
-
-          {todosFuncionarios.map((f) => (
-            <Pressable
-              key={f.id}
-              style={({ hovered, pressed }) => [
-                styles.opcao,
-                gerenteId === f.id && styles.opcaoSelecionada,
-                hovered && styles.buttonHover,
-                pressed && styles.buttonPressed,
-              ]}
-              onPress={() => setGerenteId(f.id)}
-            >
-              <Text
-                style={
-                  gerenteId === f.id
-                    ? styles.textoSelecionado
-                    : styles.textoOpcao
-                }
-              >
-                {f.nome} — Mat. {f.matricula}
-              </Text>
-            </Pressable>
-          ))}
-        </>
+        <View style={styles.dropdownWrapper}>
+          <SearchableDropdown
+            data={dadosGerentes}
+            value={gerenteId}
+            placeholder="Selecione um gerente (opcional)..."
+            onChange={(id) => setGerenteId(id)}
+          />
+        </View>
       )}
 
       <Text style={styles.secao}>
@@ -511,11 +495,16 @@ export default function Funcionarios() {
     </ScrollView>
   );
 }
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
     backgroundColor: "#FFFFFF",
+  },
+
+  scrollContainer: {
+    padding: 24,
+    overflow: "visible",
   },
 
   title: {
@@ -586,23 +575,15 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
 
-  opcao: {
-    padding: 12,
-    borderRadius: 14,
-    backgroundColor: "rgba(95, 95, 95, 0.10)",
-    borderWidth: 1,
-    borderColor: "rgba(180, 180, 180, 0.18)",
-    marginBottom: 8,
+   dropdownWrapper: {
+    position: "relative",
+    overflow: "visible",
+    zIndex: 50, 
   },
 
   opcaoSelecionada: {
     backgroundColor: "rgba(17, 16, 16, 0.32)",
     borderColor: "rgba(17, 16, 16, 0.50)",
-  },
-
-  opcaoNenhum: {
-    backgroundColor: "rgba(107,114,128,0.12)",
-    borderColor: "rgba(107,114,128,0.25)",
   },
 
   textoOpcao: {
@@ -615,13 +596,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "600",
-  },
-
-  textoNenhum: {
-    color: "#6B7280",
-    fontSize: 14,
-    fontWeight: "500",
-    fontStyle: "italic",
   },
 
   gridRow: {
@@ -640,23 +614,27 @@ const styles = StyleSheet.create({
     borderColor: "rgba(180, 180, 180, 0.18)",
     alignItems: "center",
   },
+
   subLabel: {
     fontSize: 13,
     color: "#4B5563",
     marginTop: 8,
     marginBottom: 6,
   },
+
   dependenteLista: {
     backgroundColor: "rgba(15, 23, 42, 0.02)",
     borderRadius: 14,
     padding: 12,
     marginTop: 10,
   },
+
   dependenteItem: {
     color: "#374151",
     fontSize: 14,
     marginBottom: 4,
   },
+
   buttonHover: {
     transform: [{ translateY: -3 }],
   },
@@ -690,13 +668,5 @@ const styles = StyleSheet.create({
     color: "#2D2D2D",
     marginBottom: 12,
     marginTop: 8,
-  },
-  gridOpcaoHover: {
-    transform: [{ translateY: -2 }],
-  },
-
-  gridOpcaoPressed: {
-    transform: [{ translateY: 0 }],
-    opacity: 0.85,
   },
 });

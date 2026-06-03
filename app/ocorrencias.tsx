@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import CardItem from "../components/CardItem";
+import SearchableDropdown from "../components/SearchableDropdown";
 import * as funcionarioService from "../storage/services/funcionarioService";
 import * as locacaoService from "../storage/services/locacaoService";
 import * as ocorrenciaService from "../storage/services/ocorrenciaService";
@@ -135,8 +136,20 @@ export default function Ocorrencias() {
   const getNomeTipo = (id: string) =>
     TIPOS_OCORRENCIA.find((t) => t.id === id)?.descricao || id;
 
+  const dadosFuncionarios = [
+    { label: "Nenhum (Sem funcionário)", value: "" },
+    ...funcionarios.map((item) => ({
+      label: `${item.nome} — Mat. ${item.matricula}`,
+      value: item.id,
+    })),
+  ];
+
   return (
-    <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
+    <ScrollView 
+      style={styles.container} 
+      contentContainerStyle={styles.scrollContainer}
+      keyboardShouldPersistTaps="handled"
+    >
       <Text style={styles.title}>Ocorrências</Text>
 
       <Text style={styles.label}>Código Locação</Text>
@@ -175,13 +188,7 @@ export default function Ocorrencias() {
             ]}
             onPress={() => { setTipoOcorrenciaId(tipo.id); limparErro("tipo"); }}
           >
-            <Text
-              style={
-                tipoOcorrenciaId === tipo.id
-                  ? styles.textoSelecionado
-                  : styles.textoOpcao
-              }
-            >
+            <Text style={tipoOcorrenciaId === tipo.id ? styles.textoSelecionado : styles.textoOpcao}>
               {tipo.descricao}
             </Text>
           </Pressable>
@@ -220,13 +227,7 @@ export default function Ocorrencias() {
             ]}
             onPress={() => { setIntensidade(n); limparErro("intensidade"); }}
           >
-            <Text
-              style={
-                intensidade === n
-                  ? styles.textoSelecionado
-                  : styles.textoOpcao
-              }
-            >
+            <Text style={intensidade === n ? styles.textoSelecionado : styles.textoOpcao}>
               {n}
             </Text>
           </Pressable>
@@ -241,50 +242,14 @@ export default function Ocorrencias() {
       {funcionarios.length === 0 ? (
         <Text style={styles.semDados}>Nenhum funcionário cadastrado.</Text>
       ) : (
-        <>
-          <Pressable
-            style={({ hovered, pressed }) => [
-              styles.opcao,
-              funcionarioAtendimentoId === "" && styles.opcaoNenhum,
-              hovered && styles.buttonHover,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={() => setFuncionarioAtendimentoId("")}
-          >
-            <Text
-              style={
-                funcionarioAtendimentoId === ""
-                  ? styles.textoNenhum
-                  : styles.textoOpcao
-              }
-            >
-              Nenhum
-            </Text>
-          </Pressable>
-
-          {funcionarios.map((item) => (
-            <Pressable
-              key={item.id}
-              style={({ hovered, pressed }) => [
-                styles.opcao,
-                funcionarioAtendimentoId === item.id && styles.opcaoSelecionada,
-                hovered && styles.buttonHover,
-                pressed && styles.buttonPressed,
-              ]}
-              onPress={() => setFuncionarioAtendimentoId(item.id)}
-            >
-              <Text
-                style={
-                  funcionarioAtendimentoId === item.id
-                    ? styles.textoSelecionado
-                    : styles.textoOpcao
-                }
-              >
-                {item.nome} — Mat. {item.matricula}
-              </Text>
-            </Pressable>
-          ))}
-        </>
+        <View style={styles.dropdownWrapper}>
+          <SearchableDropdown
+            data={dadosFuncionarios}
+            value={funcionarioAtendimentoId}
+            placeholder="Selecione um funcionário (opcional)..."
+            onChange={(id) => setFuncionarioAtendimentoId(id)}
+          />
+        </View>
       )}
 
       <Pressable
@@ -328,8 +293,12 @@ export default function Ocorrencias() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 24,
     backgroundColor: "#FFFFFF",
+  },
+
+  scrollContainer: {
+    padding: 24,
+    overflow: "visible",
   },
 
   title: {
@@ -408,11 +377,6 @@ const styles = StyleSheet.create({
     borderColor: "rgba(17, 16, 16, 0.50)",
   },
 
-  opcaoNenhum: {
-    backgroundColor: "rgba(107,114,128,0.12)",
-    borderColor: "rgba(107,114,128,0.25)",
-  },
-
   textoOpcao: {
     color: "#2A2A2A",
     fontSize: 14,
@@ -425,11 +389,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
-  textoNenhum: {
-    color: "#6B7280",
-    fontSize: 14,
-    fontWeight: "500",
-    fontStyle: "italic",
+  dropdownWrapper: {
+    position: "relative",
+    overflow: "visible",
+    zIndex: 50,
   },
 
   gridRow: {

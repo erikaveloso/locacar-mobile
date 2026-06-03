@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import CardItem from "../components/CardItem";
+import SearchableDropdown from "../components/SearchableDropdown";
 import * as clienteService from "../storage/services/clienteService";
 import * as funcionarioService from "../storage/services/funcionarioService";
 import * as locacaoService from "../storage/services/locacaoService";
@@ -40,6 +41,7 @@ function dataValida(valor: string): boolean {
 function numeroLocacaoValido(valor: string): boolean {
   return /^LOC-\d{5}$/.test(valor);
 }
+
 export default function Locacoes() {
   const [locacoes, setLocacoes] = useState<Locacao[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -184,6 +186,21 @@ export default function Locacoes() {
 
   const veiculosDisponiveis = veiculos.filter((v) => v.status === "Disponível");
 
+    const dadosClientes = clientes.map((item) => ({
+    label: `${item.nome} — RG: ${item.rg}`,
+    value: item.id,
+  }));
+
+  const dadosVeiculos = veiculosDisponiveis.map((item) => ({
+    label: `${item.nome} — ${item.placa}`,
+    value: item.id,
+  }));
+
+  const dadosFuncionarios = funcionarios.map((item) => ({
+    label: `${item.nome} — Matrícula: ${item.matricula}`,
+    value: item.id,
+  }));
+
   return (
     <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Locações</Text>
@@ -207,103 +224,63 @@ export default function Locacoes() {
         Formato: LOC-XXXXX (5 dígitos). Inserir apenas os dígitos.
       </Text>
 
-      {/* ── Seleção de cliente ── */}
+    
       <Text style={styles.label}>Cliente</Text>
       {clientes.length === 0 ? (
         <Text style={styles.semDados}>Nenhum cliente cadastrado.</Text>
       ) : (
-        clientes.map((item) => (
-          <Pressable
-            key={item.id}
-            style={({ hovered, pressed }) => [
-              styles.opcao,
-              clienteId === item.id && styles.opcaoSelecionada,
-              hovered && styles.buttonHover,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={() => {
-              setClienteId(item.id);
+        <View style={erros.cliente ? styles.dropdownErroContainer : null}>
+          <SearchableDropdown
+            data={dadosClientes}
+            value={clienteId}
+            placeholder="Selecione um cliente..."
+            onChange={(id) => {
+              setClienteId(id);
               if (erros.cliente) setErros((e) => ({ ...e, cliente: "" }));
             }}
-          >
-            <Text
-              style={
-                clienteId === item.id
-                  ? styles.textoSelecionado
-                  : styles.textoOpcao
-              }
-            >
-              {item.nome} — RG: {item.rg}
-            </Text>
-          </Pressable>
-        ))
+          />
+        </View>
       )}
       {erros.cliente ? <Text style={styles.erro}>{erros.cliente}</Text> : null}
 
+      
       <Text style={styles.label}>Veículo</Text>
       {veiculosDisponiveis.length === 0 ? (
         <Text style={styles.semDados}>
           Nenhum veículo disponível no momento.
         </Text>
       ) : (
-        veiculosDisponiveis.map((item) => (
-          <Pressable
-            key={item.id}
-            style={({ hovered, pressed }) => [
-              styles.opcao,
-              veiculoId === item.id && styles.opcaoSelecionada,
-              hovered && styles.buttonHover,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={() => {
-              setVeiculoId(item.id);
+        <View style={erros.veiculo ? styles.dropdownErroContainer : null}>
+          <SearchableDropdown
+            data={dadosVeiculos}
+            value={veiculoId}
+            placeholder="Selecione um veículo..."
+            onChange={(id) => {
+              setVeiculoId(id);
               if (erros.veiculo) setErros((e) => ({ ...e, veiculo: "" }));
             }}
-          >
-            <Text
-              style={
-                veiculoId === item.id
-                  ? styles.textoSelecionado
-                  : styles.textoOpcao
-              }
-            >
-              {item.nome} — {item.placa}
-            </Text>
-          </Pressable>
-        ))
+          />
+        </View>
       )}
       {erros.veiculo ? <Text style={styles.erro}>{erros.veiculo}</Text> : null}
 
+     
       <Text style={styles.label}>Funcionário responsável</Text>
       {funcionarios.length === 0 ? (
         <Text style={styles.semDados}>Nenhum funcionário cadastrado.</Text>
       ) : (
-        funcionarios.map((item) => (
-          <Pressable
-            key={item.id}
-            style={({ hovered, pressed }) => [
-              styles.opcao,
-              funcionarioId === item.id && styles.opcaoSelecionada,
-              hovered && styles.buttonHover,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={() => {
-              setFuncionarioId(item.id);
+        <View style={erros.funcionario ? styles.dropdownErroContainer : null}>
+          <SearchableDropdown
+            data={dadosFuncionarios}
+            value={funcionarioId}
+            placeholder="Selecione um funcionário..."
+            onChange={(id) => {
+              setFuncionarioId(id);
               if (erros.funcionario)
                 setErros((e) => ({ ...e, funcionario: "" }));
             }}
-          >
-            <Text
-              style={
-                funcionarioId === item.id
-                  ? styles.textoSelecionado
-                  : styles.textoOpcao
-              }
-            >
-              {item.nome} — Matrícula: {item.matricula}
-            </Text>
-          </Pressable>
-        ))
+          />
+        </View>
       )}
       {erros.funcionario ? (
         <Text style={styles.erro}>{erros.funcionario}</Text>
@@ -358,31 +335,29 @@ export default function Locacoes() {
       <Text style={styles.tituloLista}>Locações cadastradas</Text>
 
       {locacoes.length === 0 ? (
-        <Text style={styles.semDados}>Nenhuma locação cadastrada ainda.</Text>
-      ) : (
-        locacoes.map((locacao) => (
-          <CardItem
-            key={locacao.id}
-            title={`Locação ${locacao.numero}`}
-            subtitle={`Cliente: ${getNome(clientes, locacao.clienteId)} | Veículo: ${getNome(veiculos, locacao.veiculoId)}`}
-            details={`Funcionário: ${getNome(funcionarios, locacao.funcionarioId)} | Status: ${locacao.status}`}
-            onDelete={() => excluir(locacao.id)}
-            onAction={
-              locacao.status === "Ativa"
-                ? () => finalizar(locacao.id)
-                : undefined
-            }
-            actionLabel={locacao.status === "Ativa" ? "Finalizar" : undefined}
-          />
-        ))
-      )}
+      <Text style={styles.semDados}>Nenhuma locação cadastrada ainda.</Text>
+) : (
+  locacoes.map((locacao) => (
+    <CardItem
+      key={locacao.id}
+      title={`Locação ${locacao.numero}`}
+      subtitle={`Cliente: ${getNome(clientes, locacao.clienteId)} | Veículo: ${getNome(veiculos, locacao.veiculoId)}`}
+      details={`Funcionário: ${getNome(funcionarios, locacao.funcionarioId)} | Status: ${locacao.status}`}
+      onDelete={() => excluir(locacao.id)}
+      onAction={
+        locacao.status === "Ativa"
+          ? () => finalizar(locacao.id)
+          : undefined
+      }
+      actionLabel={locacao.status === "Ativa" ? "Finalizar" : undefined}
+    />
+  ))
+)}
 
       <View style={{ height: 40 }} />
     </ScrollView>
   );
 }
-
-// ─── Estilos ──────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
   container: {
@@ -436,37 +411,19 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(239,68,68,0.05)",
   },
 
+   dropdownErroContainer: {
+    borderWidth: 1,
+    borderColor: "#EF4444",
+    borderRadius: 14,
+    backgroundColor: "rgba(239,68,68,0.05)",
+  },
+
   erro: {
     color: "#EF4444",
     fontSize: 12,
     marginBottom: 8,
     marginLeft: 4,
-  },
-
-  opcao: {
-    padding: 12,
-    borderRadius: 14,
-    backgroundColor: "rgba(95, 95, 95, 0.10)",
-    borderWidth: 1,
-    borderColor: "rgba(180, 180, 180, 0.18)",
-    marginBottom: 8,
-  },
-
-  opcaoSelecionada: {
-    backgroundColor: "rgba(17, 16, 16, 0.32)",
-    borderColor: "rgba(17, 16, 16, 0.50)",
-  },
-
-  textoOpcao: {
-    color: "#2A2A2A",
-    fontSize: 14,
-    fontWeight: "500",
-  },
-
-  textoSelecionado: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "600",
+    marginTop: 4,
   },
 
   botao: {

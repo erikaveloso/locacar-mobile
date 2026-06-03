@@ -124,7 +124,7 @@ export default function Clientes() {
     if (dataFidelizacao && !dataValida(dataFidelizacao)) {
       novos.dataFidelizacao = "Data inválida. Use DD/MM/AAAA.";
     }
-    // Se um dos campos do cartão foi preenchido, o outro é obrigatório
+    
     if (codigoCartao && !dataFidelizacao) {
       novos.dataFidelizacao = "Informe a data de fidelização.";
     }
@@ -297,7 +297,7 @@ export default function Clientes() {
       />
       {erros.codigoCartao
         ? <Text style={styles.erro}>{erros.codigoCartao}</Text>
-        : <Text style={styles.hint}>Formato: CARD-XXXXX (5 dígitos)</Text>
+        : <Text style={styles.hint}>Formato: CARD-XXXXX (5 dígitos). Inserir apenas os dígitos.</Text>
       }
 
       <Text style={styles.subLabel}>Data de fidelização</Text>
