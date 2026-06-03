@@ -33,6 +33,7 @@ Nesta primeira versão, os dados são armazenados temporariamente em memória us
 - useState
 - Componentização
 - StyleSheet
+- AsyncStorage
 
 ## Estrutura do projeto
 
