@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: "bold",
     marginBottom: 20,
-    color: "#2D2D2D",
+    color: "#FF3D03",
     textAlign: "center",
   },
 
@@ -443,6 +443,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 12,
     marginTop: 6,
-    color: "#2D2D2D",
+    color: "#FF3D03",
   },
 });

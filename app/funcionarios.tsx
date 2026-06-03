@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 24,
-    color: "#2D2D2D",
+    color: "#FF3D03",
   },
 
   label: {
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
   listTitle: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#2D2D2D",
+    color: "#FF3D03",
     marginBottom: 12,
     marginTop: 8,
   },

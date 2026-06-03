@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
 
     borderWidth: 1,
-    borderColor: "rgba(180, 180, 180, 0.18)",
+    borderColor: "rgba(95, 95, 95, 0.22)",
   },
 
   text: {

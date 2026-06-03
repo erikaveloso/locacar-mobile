@@ -89,7 +89,7 @@ export default function Home() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#ffffff",
+    backgroundColor: "#fffefd",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     marginTop: -40,
-    color: "#2D2D2D",
+    color: "#FF3D03",
   },
 
   subtitle: {
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
 
     borderWidth: 1,
-    borderColor: "rgba(180, 180, 180, 0.18)",
+    borderColor: "rgba(95, 95, 95, 0.22)",
   },
   buttonHover: {
     transform: [{ translateY: -3 }],

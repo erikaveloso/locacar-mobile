@@ -5,16 +5,16 @@ export default function Layout() {
     <Stack
       screenOptions={{
         headerStyle: {
-          backgroundColor: "#f3f2f0",
+          backgroundColor: "#FFFEFD",
         },
-        headerTintColor: "#000000",
+        headerTintColor: "#ff3d03",
         headerTitleStyle: {
           fontWeight: "bold",
         },
       }}
     >
       <Stack.Screen name="index" options={{ title: "", headerShown: false }} />
-      <Stack.Screen name="clientes" options={{ title: "LOCACAR Mobile" }} />
+      <Stack.Screen name="clientes" options={{ title: "LOCACAR Mobile", }} />
       <Stack.Screen name="veiculos" options={{ title: "LOCACAR Mobile" }} />
       <Stack.Screen name="funcionarios" options={{ title: "LOCACAR Mobile" }} />
       <Stack.Screen name="locacoes" options={{ title: "LOCACAR Mobile" }} />

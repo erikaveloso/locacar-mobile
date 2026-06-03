@@ -19,7 +19,7 @@ const TIPOS_OCORRENCIA = [
   { id: "colisao", descricao: "Colisão" },
   { id: "problema_mecanico", descricao: "Problema Mecânico" },
   { id: "pneu_furado", descricao: "Pneu Furado" },
-  { id: "arranhado", descricao: "Arranhado / Amassado" },
+  { id: "arranhado", descricao: "Arranhado/Amassado" },
   { id: "vidro_quebrado", descricao: "Vidro Quebrado" },
   { id: "outro", descricao: "Outro" },
 ];
@@ -144,6 +144,14 @@ export default function Ocorrencias() {
     })),
   ];
 
+  const dadosLocacoes = [
+    { label: "Nenhuma (Selecione)", value: "" },
+    ...locacoes.map((item) => ({
+      label: `Locação ${item.numero}`,
+      value: item.id,
+    })),
+  ];
+
   return (
     <ScrollView 
       style={styles.container} 
@@ -156,22 +164,17 @@ export default function Ocorrencias() {
       {locacoes.length === 0 ? (
         <Text style={styles.semDados}>Nenhuma locação ativa no momento.</Text>
       ) : (
-        locacoes.map((item) => (
-          <Pressable
-            key={item.id}
-            style={({ hovered, pressed }) => [
-              styles.opcao,
-              locacaoId === item.id && styles.opcaoSelecionada,
-              hovered && styles.buttonHover,
-              pressed && styles.buttonPressed,
-            ]}
-            onPress={() => { setLocacaoId(item.id); limparErro("locacao"); }}
-          >
-            <Text style={locacaoId === item.id ? styles.textoSelecionado : styles.textoOpcao}>
-              {item.numero}
-            </Text>
-          </Pressable>
-        ))
+        <View style={styles.dropdownWrapper}>
+          <SearchableDropdown
+            data={dadosLocacoes}
+            value={locacaoId}
+            placeholder="Selecione uma locação..."
+            onChange={(id) => {
+              setLocacaoId(id);
+              limparErro("locacao");
+            }}
+          />
+        </View>
       )}
       {erros.locacao ? <Text style={styles.erro}>{erros.locacao}</Text> : null}
 
@@ -306,7 +309,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 24,
-    color: "#2D2D2D",
+    color: "#FF3D03",
   },
 
   label: {
@@ -463,7 +466,7 @@ const styles = StyleSheet.create({
   listTitle: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#2D2D2D",
+    color: "#FF3D03",
     marginBottom: 12,
   },
 });

@@ -11,5 +11,5 @@ export default function Relatorios() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", alignItems: "center" },
-  title: { fontSize: 22, fontWeight: "bold" },
+  title: { fontSize: 22, fontWeight: "bold", color: "#FF3D03", marginBottom: 12 },
 });
