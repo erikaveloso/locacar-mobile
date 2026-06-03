@@ -53,7 +53,15 @@ locacar-mobile
 │   ├── MenuButton.tsx
 │   ├── FormInput.tsx
 │   └── CardItem.tsx
-│
+├── storage
+│   └── services
+│     ├── clientService.ts
+│     ├── funcionarioService.ts
+│     ├── ocorrenciaService.ts
+│     ├── relatorioService.ts
+│     └── veiculoService.ts
+│   ├──perfilContantes.ts
+│   
 ├── types
 │   └── index.ts
 ```
